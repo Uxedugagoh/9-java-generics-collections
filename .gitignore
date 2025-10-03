@@ -6,6 +6,9 @@ build
 # Log file
 *.log
 
+# Test list data
+testlist.dat
+
 # BlueJ files
 *.ctxt
 
