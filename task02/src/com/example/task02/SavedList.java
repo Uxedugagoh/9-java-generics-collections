@@ -5,10 +5,12 @@ import java.nio.file.Files;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class SavedList<E extends Serializable> extends AbstractList<E> {
     private final File file;
     private final List<E> list;
+    private final Logger logger = Logger.getLogger(SavedList.class.getName());
 
     public SavedList(File file) throws IOException {
         this.file = file;
@@ -22,7 +24,7 @@ public class SavedList<E extends Serializable> extends AbstractList<E> {
         try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(file.toPath()))) {
             return (List<E>) ois.readObject();
         } catch (ClassNotFoundException e) {
-            e.printStackTrace();
+            logger.severe("Ошибка при чтении данных из файла: " + e.getMessage());
             return new ArrayList<>();
         }
     }
@@ -31,7 +33,7 @@ public class SavedList<E extends Serializable> extends AbstractList<E> {
         try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(file.toPath()))) {
             oos.writeObject(list);
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.severe("Не удалось сохранить список в файл '" + file.getName() + "': " + e.getMessage());
         }
     }
 
@@ -46,7 +48,7 @@ public class SavedList<E extends Serializable> extends AbstractList<E> {
         try {
             save();
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warning("Ошибка при сохранении после изменения элемента по индексу " + index + ": " + e.getMessage());
         }
         return prev;
     }
@@ -62,7 +64,7 @@ public class SavedList<E extends Serializable> extends AbstractList<E> {
         try {
             save();
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warning("Ошибка при сохранении после добавления элемента: " + e.getMessage());
         }
     }
 
@@ -72,7 +74,7 @@ public class SavedList<E extends Serializable> extends AbstractList<E> {
         try {
             save();
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warning("Ошибка при сохранении после удаления элемента: " + e.getMessage());
         }
         return removed;
     }
